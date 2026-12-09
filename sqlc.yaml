@@ -8,8 +8,6 @@ sql:
   gen:
     go:
       package: "authors"
-      out: "postgresql"
-  database:
-    managed: true
+      out: "./db/sqlc"
   # rules:
   #   - sqlc/db-prepare
