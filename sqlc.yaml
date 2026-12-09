@@ -7,7 +7,7 @@ sql:
   engine: "postgresql"
   gen:
     go:
-      package: "authors"
+      package: "sqlc"
       out: "./db/sqlc"
       emit_db_tags: true
       emit_json_tags: true

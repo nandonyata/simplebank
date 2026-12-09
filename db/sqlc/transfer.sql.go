@@ -3,7 +3,7 @@
 //   sqlc v1.31.1
 // source: transfer.sql
 
-package authors
+package sqlc
 
 import (
 	"context"

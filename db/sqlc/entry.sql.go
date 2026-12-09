@@ -3,7 +3,7 @@
 //   sqlc v1.31.1
 // source: entry.sql
 
-package authors
+package sqlc
 
 import (
 	"context"
