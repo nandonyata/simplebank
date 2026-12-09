@@ -13,4 +13,7 @@ migrateup:
 migratedown:
 	migrate -path ./db/migrations/ -database "postgresql://postgres:postgres@localhost:5432/simple_bank?sslmode=disable" -verbose down
 
-.PHONY: postgres dropdb createdb migrateup migratedown
+sqlc:
+	sqlc generate
+
+.PHONY: postgres dropdb createdb migrateup migratedown sqlc
