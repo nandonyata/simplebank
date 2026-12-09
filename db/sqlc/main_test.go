@@ -9,7 +9,10 @@ import (
 	_ "github.com/lib/pq"
 )
 
-var testQueries *Queries
+var (
+	testQueries *Queries
+	testDB      *sql.DB
+)
 
 const (
 	driverName   = "postgres"
@@ -17,13 +20,14 @@ const (
 )
 
 func TestMain(m *testing.M) {
-	conn, err := sql.Open(driverName, driverSource)
+	var err error
+	testDB, err = sql.Open(driverName, driverSource)
 	if err != nil {
 		log.Fatalf("can not connect to db. Err: %v", err)
 	}
-	defer conn.Close()
+	defer testDB.Close()
 
-	testQueries = New(conn)
+	testQueries = New(testDB)
 
 	os.Exit(m.Run())
 }
