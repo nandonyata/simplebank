@@ -11,5 +11,6 @@ sql:
       out: "./db/sqlc"
       emit_db_tags: true
       emit_json_tags: true
+      emit_empty_slices: true
   # rules:
   #   - sqlc/db-prepare
