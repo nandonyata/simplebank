@@ -8,6 +8,8 @@ import (
 )
 
 func TestTransferTx(t *testing.T) {
+	// src: https://www.youtube.com/watch?v=G2aggv_3Bbg&list=PLy_6D98if3ULEtXtNSY_2qN21VCKgoQAE&index=8
+
 	store := NewStore(testDB)
 	acc1 := createRandomAccount(t)
 	acc2 := createRandomAccount(t)
@@ -107,4 +109,58 @@ func TestTransferTx(t *testing.T) {
 
 	require.Equal(t, acc1.Balance-(int64(n)*amount), updatedAcc1.Balance)
 	require.Equal(t, acc2.Balance+(int64(n)*amount), updatedAcc2.Balance)
+}
+
+func TestTransferTxDeadlock(t *testing.T) {
+	// src: https://www.youtube.com/watch?v=qn3-5wdOfoA&list=PLy_6D98if3ULEtXtNSY_2qN21VCKgoQAE&index=9
+
+	store := NewStore(testDB)
+	acc1 := createRandomAccount(t)
+	acc2 := createRandomAccount(t)
+
+	// run n concurrent transfer transactions
+	n := 10
+	amount := int64(10)
+
+	errChan := make(chan error)
+	// resChan := make(chan TransferTxResult) - We don't need to check the result here as it is already tested in TestTransferTx
+
+	for i := 0; i < n; i++ {
+		fromAccountID := acc1.ID
+		toAccountID := acc2.ID
+
+		if i%2 == 1 {
+			fromAccountID = acc2.ID
+			toAccountID = acc1.ID
+		}
+
+		go func() {
+			ctx := context.Background()
+
+			_, err := store.TransferTx(ctx, TransferTxParams{
+				FromAccountID: fromAccountID,
+				ToAccountID:   toAccountID,
+				Amount:        amount,
+			})
+
+			errChan <- err
+			// resChan <- res
+		}()
+	}
+
+	// check results
+	for _ = range n {
+		err := <-errChan
+		require.NoError(t, err)
+	}
+
+	// check the final updated balances
+	updatedAcc1, err := testQueries.GetAccount(context.Background(), acc1.ID)
+	require.NoError(t, err)
+
+	updatedAcc2, err := testQueries.GetAccount(context.Background(), acc2.ID)
+	require.NoError(t, err)
+
+	require.Equal(t, acc1.Balance, updatedAcc1.Balance)
+	require.Equal(t, acc2.Balance, updatedAcc2.Balance)
 }
