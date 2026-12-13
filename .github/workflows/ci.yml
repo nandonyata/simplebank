@@ -42,6 +42,9 @@ jobs:
       with:
         go-version: '1.27.3'
 
+    - name: Set up env file
+      run: cp app.env.example app.env
+
     - name: install golang-migrate
       run: |
             curl -L https://github.com/golang-migrate/migrate/releases/download/v4.20.1/migrate.linux-amd64.tar.gz | tar xvz
