@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	_ "github.com/lib/pq"
+	"github.com/nandonyata/simplebank/util"
 )
 
 var (
@@ -14,14 +15,15 @@ var (
 	testDB      *sql.DB
 )
 
-const (
-	driverName   = "postgres"
-	driverSource = "postgresql://postgres:postgres@localhost:5432/simple_bank?sslmode=disable"
-)
-
 func TestMain(m *testing.M) {
 	var err error
-	testDB, err = sql.Open(driverName, driverSource)
+
+	config, err := util.LoadConfig("../../")
+	if err != nil {
+		log.Fatalf("cannot load config. Err: %v", err)
+	}
+
+	testDB, err = sql.Open(config.DBDriver, config.DBSource)
 	if err != nil {
 		log.Fatalf("can not connect to db. Err: %v", err)
 	}
