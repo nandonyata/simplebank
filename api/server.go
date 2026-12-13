@@ -7,12 +7,12 @@ import (
 
 // Server define the fields for http API struct
 type Server struct {
-	store  *sqlc.Store
+	store  sqlc.Store
 	router *gin.Engine
 }
 
 // NewServer creates a new server instance and setup routing
-func NewServer(store *sqlc.Store) *Server {
+func NewServer(store sqlc.Store) *Server {
 	server := &Server{
 		store: store,
 	}

@@ -22,4 +22,7 @@ test:
 server:
 	go run main.go
 
-.PHONY: postgres dropdb createdb migrateup migratedown sqlc test server
+mock:
+	mockgen -destination db/mock/store.go github.com/nandonyata/simplebank/db/sqlc Store
+
+.PHONY: postgres dropdb createdb migrateup migratedown sqlc test server mock
