@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 
 	testDB, err = sql.Open(config.DBDriver, config.DBSource)
 	if err != nil {
-		log.Fatalf("can not connect to db. Err: %v", err)
+		log.Fatalf("cannot connect to db. Err: %v", err)
 	}
 	defer testDB.Close()
 
