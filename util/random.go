@@ -37,7 +37,7 @@ func RandomOwner() string {
 
 // RandomCurrency generates random currency
 func RandomCurrency() string {
-	currencies := []string{"USD", "MYR", "SGD", "IDR"}
+	currencies := []string{USD, IDR}
 	n := len(currencies)
 	return currencies[rand.IntN(n)]
 }
