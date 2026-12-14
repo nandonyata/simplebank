@@ -22,6 +22,8 @@ func NewServer(store sqlc.Store) *Server {
 	router.GET("/accounts", server.listAccount)
 	router.GET("/accounts/:id", server.getAccount)
 
+	router.POST("/transfers", server.createTransfer)
+
 	server.router = router
 	return server
 }
