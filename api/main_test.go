@@ -3,10 +3,26 @@ package api
 import (
 	"os"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
+	"github.com/nandonyata/simplebank/db/sqlc"
+	"github.com/nandonyata/simplebank/util"
+	"github.com/stretchr/testify/require"
 )
+
+func newTestServer(t *testing.T, store sqlc.Store) *Server {
+	config := util.Config{
+		TokenSymmetricKey:   util.RandomString(32),
+		AccessTokenDuration: time.Minute,
+	}
+
+	server, err := NewServer(store, config)
+	require.NoError(t, err)
+
+	return server
+}
 
 func TestMain(m *testing.M) {
 

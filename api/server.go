@@ -1,39 +1,58 @@
 package api
 
 import (
+	"fmt"
+
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
 	"github.com/nandonyata/simplebank/db/sqlc"
+	"github.com/nandonyata/simplebank/token"
+	"github.com/nandonyata/simplebank/util"
 )
 
 // Server define the fields for http API struct
 type Server struct {
-	store  sqlc.Store
-	router *gin.Engine
+	config     util.Config
+	tokenMaker token.Maker
+	store      sqlc.Store
+	router     *gin.Engine
 }
 
 // NewServer creates a new server instance and setup routing
-func NewServer(store sqlc.Store) *Server {
-	server := &Server{
-		store: store,
+func NewServer(store sqlc.Store, config util.Config) (*Server, error) {
+	tokenMaker, err := token.NewPasetoMaker(config.TokenSymmetricKey)
+	if err != nil {
+		return nil, fmt.Errorf("cannot create token maker: %w", err)
 	}
-	router := gin.New()
+
+	server := &Server{
+		config:     config,
+		tokenMaker: tokenMaker,
+		store:      store,
+	}
 
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		v.RegisterValidation("currency", validCurrency)
 	}
 
-	router.POST("/users", server.createUser)
+	server.setupRouter()
 
-	router.POST("/accounts", server.createAccount)
-	router.GET("/accounts", server.listAccount)
-	router.GET("/accounts/:id", server.getAccount)
+	return server, nil
+}
 
-	router.POST("/transfers", server.createTransfer)
+func (s *Server) setupRouter() {
+	router := gin.New()
+	router.POST("/users", s.createUser)
+	router.POST("/users/login", s.loginUser)
 
-	server.router = router
-	return server
+	router.POST("/accounts", s.createAccount)
+	router.GET("/accounts", s.listAccount)
+	router.GET("/accounts/:id", s.getAccount)
+
+	router.POST("/transfers", s.createTransfer)
+
+	s.router = router
 }
 
 // Start runs the http server in a specific address

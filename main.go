@@ -23,7 +23,10 @@ func main() {
 	defer db.Close()
 
 	store := sqlc.NewStore(db)
-	srv := api.NewServer(store)
+	srv, err := api.NewServer(store, config)
+	if err != nil {
+		log.Fatalf("cannot create new server instance. Err: %v", err)
+	}
 
 	if err := srv.Start(config.ServerAddress); err != nil {
 		log.Fatalf("error starting API server. Error: %v", err)
